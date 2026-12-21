@@ -1,0 +1,6 @@
+*.exe
+*.o
+*.out
+__pycache__/
+*.pyc
+.venv/
