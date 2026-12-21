@@ -1,0 +1,7 @@
+﻿Vertices cargados: 1000
+Aristas simples:   1328
+Tiempo de carga:   586.926 ms
+Distancia BFS (0 -> 999): 24 (0.012 ms)
+Componentes conexas: 18 (0.02 ms)
+Componente principal: 550 vertices
+Puntos de articulacion: 226 (0.058 ms)
