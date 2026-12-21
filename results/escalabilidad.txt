@@ -1,7 +1,37 @@
-﻿Vertices cargados: 1000
+﻿
+=== TAMAÑO: 1000 VÉRTICES ===
+Vertices cargados: 1000
 Aristas simples:   1328
-Tiempo de carga:   586.926 ms
-Distancia BFS (0 -> 999): 24 (0.012 ms)
+Tiempo de carga:   568.712 ms
+Distancia BFS (0 -> 999): 24 (0.021 ms)
 Componentes conexas: 18 (0.02 ms)
 Componente principal: 550 vertices
-Puntos de articulacion: 226 (0.058 ms)
+Puntos de articulacion: 226 (0.054 ms)
+
+=== TAMAÑO: 10000 VÉRTICES ===
+Vertices cargados: 10000
+Aristas simples:   14802
+Tiempo de carga:   561.194 ms
+Distancia BFS (0 -> 9999): -1 (0.045 ms)
+Componentes conexas: 62 (0.171 ms)
+Componente principal: 4212 vertices
+Puntos de articulacion: 1336 (0.485 ms)
+
+=== TAMAÑO: 100000 VÉRTICES ===
+Vertices cargados: 100000
+Aristas simples:   139151
+Tiempo de carga:   605.342 ms
+Distancia BFS (0 -> 99999): -1 (1.24 ms)
+Componentes conexas: 41 (2.792 ms)
+Componente principal: 43928 vertices
+Puntos de articulacion: 17984 (9.168 ms)
+
+=== TAMAÑO: 1000000 VÉRTICES ===
+Vertices cargados: 1000000
+Aristas simples:   1415400
+Tiempo de carga:   841.627 ms
+Distancia BFS (0 -> 999999): -1 (7.974 ms)
+Componentes conexas: 1142 (36.277 ms)
+Componente principal: 673178 vertices
+Puntos de articulacion: 159601 (112.96 ms)
+

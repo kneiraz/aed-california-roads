@@ -40,6 +40,7 @@ El programa admite límite de nodos (`max_nodos`), nodos de origen y destino opc
 ```bash
 ./california data/roadNet-CA.txt 10000 0 9999
 ```
+> **Nota en Windows (PowerShell):** Si al ejecutar `./california ...` aparece `CommandNotFoundException`, asegúrate primero de haber compilado el proyecto con `make` y ejecuta el binario correspondiente (por ejemplo, `.\california.exe data/roadNet-CA.txt 10000 0 9999`).
 
 Muestra el número de vértices cargados, aristas simples, tiempo de carga y los resultados de los problemas planteados:
 
