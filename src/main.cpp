@@ -39,7 +39,6 @@ public:
             ady_[v].push_back(u);
         }
 
-        // Limpiar duplicados paralelos para tener un grafo simple no dirigido
         for (auto& vecinos : ady_) {
             std::sort(vecinos.begin(), vecinos.end());
             vecinos.erase(std::unique(vecinos.begin(), vecinos.end()), vecinos.end());
@@ -117,9 +116,7 @@ public:
         return tamanos;
     }
 
-    // Problema 3: puntos de articulacion usando el algoritmo de Tarjan
-    // Nota: usamos DFS iterativo para evitar desbordamiento de pila (stack overflow)
-    // cuando probemos grafos de 100.000 o 1.000.000 de nodos en Windows/C++.
+    // Problema 3: puntos de articulacion usando Tarjan iterativo
     std::vector<int> puntos_articulacion() const {
         int n = num_vertices();
         std::vector<int> tin(n, -1);
@@ -151,18 +148,15 @@ public:
                         continue;
                     }
                     if (tin[v] != -1) {
-                        // Arista de retroceso (back-edge)
                         if (tin[v] < low[u]) {
                             low[u] = tin[v];
                         }
                     } else {
-                        // Descendemos por el arbol DFS
                         tin[v] = low[v] = timer++;
                         ++m.hijos_dfs;
                         pila.push_back({v, u, 0, 0});
                     }
                 } else {
-                    // Terminamos de procesar vecinos de u: propagamos low hacia el padre
                     int hijo_terminado = u;
                     int padre_de_u = m.padre;
                     int hijos_de_u = m.hijos_dfs;
@@ -212,42 +206,71 @@ private:
 };
 
 int main(int argc, char* argv[]) {
-    if (argc < 2) {
-        std::cerr << "Uso: ./california <fichero_grafo> [max_nodos]\n";
-        return 1;
+    if (argc < 2 || std::string(argv[1]) == "--ayuda") {
+        std::cout << "Uso: ./california FICHERO [max_nodos] [origen] [destino] [--csv RUTA_CSV]\n"
+                     "Ejemplo: ./california data/roadNet-CA.txt 10000 0 9999\n";
+        return (argc == 2 && std::string(argv[1]) == "--ayuda") ? 0 : 1;
     }
 
     try {
         std::string fichero = argv[1];
-        int max_nodos = (argc >= 3) ? std::stoi(argv[2]) : -1;
+        int max_nodos = -1;
+        int origen = 0;
+        int destino = -1;
+        bool destino_dado = false;
+        std::string ruta_csv;
+
+        int pos_num = 0;
+        for (int i = 2; i < argc; ++i) {
+            std::string arg = argv[i];
+            if (arg == "--csv" && i + 1 < argc) {
+                ruta_csv = argv[++i];
+            } else {
+                int val = std::stoi(arg);
+                if (pos_num == 0) max_nodos = val;
+                else if (pos_num == 1) origen = val;
+                else if (pos_num == 2) {
+                    destino = val;
+                    destino_dado = true;
+                }
+                ++pos_num;
+            }
+        }
 
         auto t0 = std::chrono::steady_clock::now();
         GrafoNoDirigido g(fichero, max_nodos);
         auto t1 = std::chrono::steady_clock::now();
-
         double ms_carga = std::chrono::duration<double, std::milli>(t1 - t0).count();
-        std::cout << "Vertices cargados: " << g.num_vertices() << "\n";
-        std::cout << "Aristas simples:   " << g.num_aristas() << "\n";
+
+        int n = g.num_vertices();
+        long long m = g.num_aristas();
+        if (!destino_dado) {
+            destino = (n > 0) ? (n - 1) : 0;
+        }
+
+        std::cout << "Vertices cargados: " << n << "\n";
+        std::cout << "Aristas simples:   " << m << "\n";
         std::cout << "Tiempo de carga:   " << ms_carga << " ms\n";
 
-        if (g.num_vertices() >= 2) {
+        int dist = -1;
+        double ms_bfs = 0.0;
+        if (n >= 1) {
             auto tb0 = std::chrono::steady_clock::now();
-            int d = g.distancia_bfs(0, g.num_vertices() - 1);
+            dist = g.distancia_bfs(origen, destino);
             auto tb1 = std::chrono::steady_clock::now();
-            double ms_bfs = std::chrono::duration<double, std::milli>(tb1 - tb0).count();
-            std::cout << "Distancia BFS (0 -> " << (g.num_vertices() - 1) << "): "
-                      << d << " (" << ms_bfs << " ms)\n";
+            ms_bfs = std::chrono::duration<double, std::milli>(tb1 - tb0).count();
+            std::cout << "Distancia BFS (" << origen << " -> " << destino << "): "
+                      << dist << " (" << ms_bfs << " ms)\n";
         }
 
         auto tc0 = std::chrono::steady_clock::now();
         auto comps = g.tamanos_componentes();
         auto tc1 = std::chrono::steady_clock::now();
         double ms_comp = std::chrono::duration<double, std::milli>(tc1 - tc0).count();
+        int mayor_comp = comps.empty() ? 0 : comps.front();
 
         std::cout << "Componentes conexas: " << comps.size() << " (" << ms_comp << " ms)\n";
-        if (!comps.empty()) {
-            std::cout << "Componente principal: " << comps.front() << " vertices\n";
-        }
+        std::cout << "Componente principal: " << mayor_comp << " vertices\n";
 
         auto ta0 = std::chrono::steady_clock::now();
         auto arts = g.puntos_articulacion();
@@ -255,6 +278,25 @@ int main(int argc, char* argv[]) {
         double ms_art = std::chrono::duration<double, std::milli>(ta1 - ta0).count();
 
         std::cout << "Puntos de articulacion: " << arts.size() << " (" << ms_art << " ms)\n";
+
+        if (!ruta_csv.empty()) {
+            std::ifstream check(ruta_csv);
+            bool existe = check.good();
+            check.close();
+
+            std::ofstream csv(ruta_csv, std::ios::app);
+            if (!csv) {
+                throw std::runtime_error("No se puede escribir el CSV: " + ruta_csv);
+            }
+            if (!existe) {
+                csv << "vertices,aristas_simples,carga_ms,origen,destino,dist_bfs,bfs_ms,"
+                       "num_componentes,mayor_componente,comp_ms,num_articulaciones,art_ms\n";
+            }
+            csv << n << "," << m << "," << ms_carga << ","
+                << origen << "," << destino << "," << dist << "," << ms_bfs << ","
+                << comps.size() << "," << mayor_comp << "," << ms_comp << ","
+                << arts.size() << "," << ms_art << "\n";
+        }
     } catch (const std::exception& e) {
         std::cerr << "Error: " << e.what() << "\n";
         return 1;
